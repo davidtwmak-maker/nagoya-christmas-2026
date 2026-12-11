@@ -105,6 +105,7 @@
     .map-pin:hover { transform: scale(1.14); }
     .map-pin-sug { width: 26px; height: 26px; border-radius: 9999px; background: #2563eb; }
     .map-pin-toy { width: 26px; height: 26px; border-radius: 9999px; background: #7c3aed; }
+    .map-pin-laundry { width: 26px; height: 26px; border-radius: 9999px; background: #0d9488; }
     .map-pin-hotel { width: 30px; height: 30px; border-radius: 8px; background: #8c2f39; font-size: 13px; }
     .map-pin-dinner { width: 28px; height: 28px; border-radius: 8px; background: #2c6e49; font-size: 12px; }
     .card-flash { outline: 2px solid var(--primary); outline-offset: 2px; transition: outline-color 0.4s ease; }
@@ -186,6 +187,7 @@
           sakae: "Sakae & Fushimi (23–24, 27–29 Dec)",
           takayama: "Takayama (25–27 Dec)",
           toys: "Gunpla & Toy Shops (Dad & Luke)",
+          laundry: "Laundry near Hotels",
           dinners: "Unbooked Dinners (26 & 27 Dec)",
           airport: "Airport Finale (29 Dec)"
         },
@@ -195,11 +197,14 @@
           art: "Art & Museums",
           vehicles: "Vehicles & Discovery (Luke)",
           gunpla: "Gunpla & Toys (Dad & Luke)",
+          laundry: "Laundry & Practical",
           winter: "Winter & Seasonal",
           dining: "Refined Dining"
         },
         gunplaShowBannerTitle: "Dec 23–29, 2026 Gunpla Show & Gundam Base Status",
         gunplaShowBannerBody: "No touring Gunpla Expo / PARCO pop-up runs in Nagoya during Dec 23–29 (Nagano Pop-Up closes Dec 20; Nagoya PARCO was Aug 2025). However, THE GUNDAM BASE SATELLITE NAGOYA is open daily 10:00–21:00 with permanent displays & exclusive kits — walk-in entry works on Wed 23, Thu 24, Sun 27, Mon 28 & Tue 29 Dec (advance lottery applies only on Fri 25 Dec, apply 14–20 Dec).",
+        laundryBannerTitle: "Hotel Laundry Quick Status (All 3 Bases)",
+        laundryBannerBody: "Daiwa Roynet Taiko Dori (23–25 Dec): ✅ On-site 6F/10F/13F 24h coin laundry (IC card OK, detergent auto-dispensed, check status on room TV). Takayama Ouan (25–27 Dec): ✅ On-site 13F FREE washers + paid dryers (ideal mid-trip wash on Sat 26 Dec afternoon!). Hotel JAL City Nagoya Nishiki (27–29 Dec): ⚠️ NO on-site coin laundry (paid valet is closed Sundays & Year-End and refuses underwear) — use nearby 24h Coin Laundry Dash Sakae (6 min walk) or Beaute Meieki-Minami (8 min walk, 05:00–24:00).",
         noMatches: "No curated suggestions match those filters. Try resetting to All Zones or All Focuses.",
         closuresTitle: "Verified Late-Dec 2026 Closures Watchlist",
         closuresHint: "Double-checked museum & attraction shutdown dates so you never make a wasted trip",
@@ -233,6 +238,7 @@
         mapLegendDinner: "Reserved Dinner",
         mapLegendSpot: "Suggested Spot (#)",
         mapLegendToy: "Gunpla & Toys",
+        mapLegendLaundry: "Laundry",
         showOnMap: "Locate on Map",
         openGoogleMaps: "Google Maps ↗",
         jumpToCard: "View Card ↓",
@@ -272,6 +278,7 @@
           sakae: "榮區・伏見 (23–24, 27–29/12)",
           takayama: "高山 (25–27/12)",
           toys: "ガンプラ・玩具模型店（爸爸 & Luke）",
+          laundry: "酒店周邊洗衣",
           dinners: "未訂晚餐精選 (26 & 27/12)",
           airport: "機場尾站 (29/12)"
         },
@@ -281,11 +288,14 @@
           art: "藝術與美術館",
           vehicles: "交通工具・Luke 熱血",
           gunpla: "鋼普拉・模型玩具（爸爸 & Luke）",
+          laundry: "自助洗衣・實用設施",
           winter: "冬季限定點燈市集",
           dining: "精緻餐飲"
         },
         gunplaShowBannerTitle: "2026年12月23–29日 名古屋鋼普拉展 & Gundam Base 最新情報",
         gunplaShowBannerBody: "12/23–29 期間名古屋並無巡迴鋼普拉展或 PARCO 快閃店（長野快閃展 12/20 結束；名古屋 PARCO 展已於 2025 年 8 月完結）。但常設官方據點「THE GUNDAM BASE SATELLITE NAGOYA」每日 10:00–21:00 營業，內設模型展示與限定版鋼普拉；週三 23/12、週四 24/12、週日 27/12、週一 28/12、週二 29/12 均可免抽選自由入場（僅週五 25/12 須 12/14–20 事前抽選）。",
+        laundryBannerTitle: "三間下榻酒店洗衣設施速查",
+        laundryBannerBody: "太閣通口大和ROYNET（23–25/12）：✅ 館內 6F／10F／13F 設 24 小時投幣洗衣房（免自備洗衣液、支援 Suica/ICOCA，客房電視可實時查進度）。高山櫻庵（25–27/12）：✅ 館內 13F 免費洗衣機＋投幣烘乾機（強烈推薦 12/26 週六白川鄉返抵後中段大洗！）。錦 JALシティ（27–29/12）：⚠️ 館內沒有自助洗衣機（收費代洗週日及年末停收且不收內衣），建議步行往「Dash 榮店」（6 分鐘・24H）或「Beaute 名駅南店」（8 分鐘・05:00–24:00）。",
         noMatches: "沒有符合條件的建議，請切換至「全部區域」或「全部」。",
         closuresTitle: "2026 年末休館實測避雷清單",
         closuresHint: "已逐一核對年底休館日期，避免白跑一趟",
@@ -319,6 +329,7 @@
         mapLegendDinner: "已訂晚餐",
         mapLegendSpot: "推薦地點 (#編號)",
         mapLegendToy: "鋼普拉・模型店",
+        mapLegendLaundry: "自助洗衣",
         showOnMap: "地圖定位",
         openGoogleMaps: "Google 地圖 ↗",
         jumpToCard: "查看卡片 ↓",
@@ -1409,6 +1420,90 @@
           en: "Official Bandai complex featuring STRICT-G Gundam fashion apparel, the Gundam Card Game Official Shop, 30 Minutes Label plastic model zone & massive Gashapon hall.",
           zh: "萬代直營大型複合據點，設 STRICT-G 鋼彈聯名服飾、鋼彈卡牌官方店、30 MINUTES 系列模型專區及超巨型扭蛋牆。"
         }
+      },
+      {
+        id: "daiwa-laundry",
+        zone: "laundry",
+        interests: ["laundry"],
+        slots: ["d1-eve", "d3-am"],
+        name: { en: "⭐ On-Site: Daiwa Roynet 6F / 10F / 13F Coin Laundry", zh: "⭐ 館內：大和ROYNET 6F／10F／13F 投幣洗衣房" },
+        jp: "ダイワロイネットホテル名古屋太閤通口 館内コインランドリー（6F・10F・13F）",
+        distance: { en: "Inside your 23–25 Dec hotel (guests only)", zh: "位於 23–25/12 下榻酒店內（住客專用・免外出）" },
+        status: { type: "open", en: "24 Hours · Auto-detergent · ¥100 coins & Suica/ICOCA OK", zh: "24 小時開放 · 自動落洗衣液 · 支援百円硬幣及 Suica/ICOCA" },
+        desc: {
+          en: "Three separate laundry rooms across 6F, 10F & 13F — no detergent needed, IC cards accepted, and you can monitor machine availability & remaining cycle time right on your room TV!",
+          zh: "6、10、13 樓均設自助洗衣房，免自備洗衣液並支援交通 IC 卡付款；最方便的是可於客房電視即時查看空機及剩餘時間！"
+        }
+      },
+      {
+        id: "maxwash-taikodori",
+        zone: "laundry",
+        interests: ["laundry"],
+        slots: ["d1-eve", "d3-am"],
+        name: { en: "MAX WASH & CAFE Nagoya Taiko-dori (24h Cashless)", zh: "MAX WASH & CAFE 名古屋太閤通口店（24H 現代洗衣咖啡廳）" },
+        jp: "MAX WASH & CAFE 名古屋太閤通口店（ホテルリブマックス 1F）",
+        distance: { en: "5 min walk west from Daiwa Roynet Taiko Dori Side (~290m)", zh: "太閣通口大和ROYNET向西步行 5 分鐘（約 290 米）" },
+        status: { type: "open", en: "Opened Aug 2026 · 24 Hours · Cashless & Free Wi-Fi", zh: "2026年8月新開幕 · 24 小時 · 全無現金支付・免費 Wi-Fi" },
+        desc: {
+          en: "Spotless newly opened 24h laundry café with 5 large washer-dryers, 3 high-power dryers, a sneaker washer, coffee vending lounge & capsule toys — ideal backup if hotel machines are busy or for bulky winter coats.",
+          zh: "2026 年 8 月全新開幕的時尚自助洗衣空間：5 台大型洗烘一體機、3 台強力烘乾機及洗鞋機，附設咖啡休憩區與扭蛋機，適合洗厚冬裝。"
+        }
+      },
+      {
+        id: "ouan-laundry",
+        zone: "laundry",
+        interests: ["laundry"],
+        slots: ["d3-pm", "d4-pm"],
+        name: { en: "⭐ On-Site: Takayama Ouan 13F Free Washers & Dryers", zh: "⭐ 館內：高山櫻庵 13F 免費洗衣機 & 烘乾機" },
+        jp: "高山桜庵 13F ランドリーコーナー",
+        distance: { en: "On-site 13F right next to the Onsen (25–27 Dec hotel)", zh: "25–27/12 下榻酒店 13 樓（緊鄰展望溫泉及私湯）" },
+        status: { type: "open", en: "24 Hours · Washers FREE · Dryers coin-operated", zh: "24 小時開放 · 洗衣機免費 · 烘乾機投幣收費" },
+        desc: {
+          en: "Best mid-trip laundry stop! Toss in a load on Sat 26 Dec afternoon right after returning from Shirakawa-go while the family warms up in the 13F private onsen baths.",
+          zh: "整趟旅程最省力的中段洗衣點！推薦 12/26（六）白川鄉返抵後順道將衣物放進 13 樓免費洗衣機，一家人正好浸私湯驅寒。"
+        }
+      },
+      {
+        id: "hakubakan-takayama",
+        zone: "laundry",
+        interests: ["laundry"],
+        slots: ["d4-pm"],
+        name: { en: "Soft Laundry Hakubakan Core 21 Mall (Takayama Backup)", zh: "白馬館自助洗衣 Core 21 Mall 店（高山備選）" },
+        jp: "ソフトランドリー白馬館 コア21モール店",
+        distance: { en: "12 min walk / 3 min taxi from Takayama Ouan (~725m)", zh: "高山櫻庵步行約 12 分鐘／的士 3 分鐘（近 JR 高山站北側）" },
+        status: { type: "open", en: "Closest external coin laundry to JR Takayama Stn", zh: "距離 JR 高山站最近的大型外部自助洗衣店" },
+        desc: {
+          en: "Large-drum local coin laundry near JR Takayama Station — handy backup if Takayama Ouan's 13F machines are occupied during peak Christmas weekend.",
+          zh: "位於高山站附近的社區大型滾筒自助洗衣店；如聖誕週末高山櫻庵 13 樓客滿，可作快速備用。"
+        }
+      },
+      {
+        id: "dash-sakae-laundry",
+        zone: "laundry",
+        interests: ["laundry"],
+        slots: ["d5-eve", "d6-early"],
+        name: { en: "⭐ Coin Laundry Dash Sakae (Closest to JAL City Nishiki)", zh: "⭐ Coin Laundry Dash 榮店（錦 JALシティ最近 24H 洗衣）" },
+        jp: "コインランドリーダッシュ 栄店（メゾン御園 1F）",
+        distance: { en: "6 min walk straight south from Hotel JAL City Nishiki (~375m)", zh: "錦 JALシティ酒店向南直行僅 6 分鐘（約 375 米）" },
+        status: { type: "limited", en: "24 Hours Daily · Crucial: JAL City Nishiki has NO coin laundry!", zh: "24 小時營業 · 重要：錦 JALシティ館內不設自助洗衣機！" },
+        desc: {
+          en: "Hotel JAL City Nagoya Nishiki has NO on-site coin laundry (paid valet pauses on Sundays & Year-End and refuses underwear). Dash Sakae is your closest 24h self-service option just 6 minutes south.",
+          zh: "錦 JALシティ官網確認館內沒有投幣洗衣機（代洗服務於週日及年末停收且不收內衣）。Dash 榮店距離最近且 24 小時開放，晚歸也能洗。"
+        }
+      },
+      {
+        id: "beaute-meieki-laundry",
+        zone: "laundry",
+        interests: ["laundry"],
+        slots: ["d5-eve", "d6-early"],
+        name: { en: "⭐ Coin Laundry Beaute Meieki-Minami (Cleanest near JAL City)", zh: "⭐ Coin Laundry Beaute 名駅南店（高評價新淨洗衣店）" },
+        jp: "コインランドリーボーテ 名駅南店",
+        distance: { en: "8 min walk / 3 min taxi from Hotel JAL City Nishiki (~455m)", zh: "錦 JALシティ步行 8 分鐘／的士 3 分鐘（過納屋橋即達）" },
+        status: { type: "open", en: "Daily 05:00–24:00 · 4.4★ Modern AQUA · PayPay & Cash", zh: "每日 05:00–24:00 · 4.4★ 新淨大型 AQUA 機 · 支援 PayPay 及現金" },
+        desc: {
+          en: "Bright, spacious, top-rated (4.4★ / 100+ reviews) modern AQUA laundromat across Nayabashi Bridge with large 17–27 kg washer-dryers and Kao Attack auto-detergent — best quality near JAL City Nishiki!",
+          zh: "過納屋橋即達的高評價（4.4★）明亮寬敞洗衣店！配備最新 AQUA 大型洗烘一體機與花王 Attack 自動洗衣液，環境比一般投幣店更整潔優雅。"
+        }
       }
     ];
 
@@ -1505,37 +1600,37 @@
         id: "hotel-daiwa",
         type: "hotel",
         region: "nagoya",
-        zones: ["all", "meieki", "toys", "dinners"],
+        zones: ["all", "meieki", "toys", "laundry", "dinners"],
         lat: 35.167603,
         lng: 136.880585,
         name: { en: "Base 1: Daiwa Roynet Nagoya Taiko Dori Side", zh: "據點 1：名古屋太閣通口大和ROYNET酒店" },
         jp: "ダイワロイネットホテル名古屋太閤通口",
         address: "愛知県名古屋市中村区椿町 18-10",
-        meta: { en: "Stay 23–25 Dec · 4 min walk JR Taiko-dori Exit", zh: "入住 23–25/12 · JR 太閤通口步行 4 分鐘" }
+        meta: { en: "Stay 23–25 Dec · 4 min walk JR Taiko-dori Exit · On-site 6F/10F/13F laundry", zh: "入住 23–25/12 · JR 太閤通口步行 4 分鐘 · 館內 6/10/13F 設洗衣房" }
       },
       {
         id: "hotel-jal",
         type: "hotel",
         region: "nagoya",
-        zones: ["all", "meieki", "sakae", "toys", "dinners"],
+        zones: ["all", "meieki", "sakae", "toys", "laundry", "dinners"],
         lat: 35.168804,
         lng: 136.892685,
         name: { en: "Base 3: Hotel JAL City Nagoya Nishiki", zh: "據點 3：名古屋錦 JALシティ酒店" },
         jp: "ホテルJALシティ名古屋 錦",
         address: "愛知県名古屋市中区錦 1-16-36",
-        meta: { en: "Stay 27–29 Dec · 7 min walk Fushimi Stn Exit 8", zh: "入住 27–29/12 · 伏見站 8 號出口步行 7 分鐘" }
+        meta: { en: "Stay 27–29 Dec · 7 min walk Fushimi Exit 8 · No on-site coin laundry", zh: "入住 27–29/12 · 伏見站 8 號出口步行 7 分鐘 · 館內無投幣洗衣機" }
       },
       {
         id: "hotel-ouan",
         type: "hotel",
         region: "takayama",
-        zones: ["all", "takayama", "dinners"],
+        zones: ["all", "takayama", "laundry", "dinners"],
         lat: 36.13862,
         lng: 137.25189,
         name: { en: "Base 2: Takayama Ouan Onsen Ryokan", zh: "據點 2：高山櫻庵溫泉酒店" },
         jp: "飛騨花里の湯 高山桜庵",
         address: "岐阜県高山市花里町 4-313",
-        meta: { en: "Stay 25–27 Dec · 5 min walk JR Takayama Stn", zh: "入住 25–27/12 · JR 高山站步行 5 分鐘" }
+        meta: { en: "Stay 25–27 Dec · 5 min walk JR Takayama Stn · On-site 13F FREE washers", zh: "入住 25–27/12 · JR 高山站步行 5 分鐘 · 館內 13F 免費洗衣機" }
       },
       {
         id: "res-togawa",
@@ -1608,7 +1703,13 @@
       "bic-nagoya-west":      { lat: 35.170307, lng: 136.879837, region: "nagoya",   address: "名古屋市中村区椿町 6-9" },
       "bic-gate-tower":       { lat: 35.171558, lng: 136.883072, region: "nagoya",   address: "名古屋市中村区名駅 1-1-3 (9–10F)" },
       "joshin-osu":           { lat: 35.160347, lng: 136.906311, region: "nagoya",   address: "名古屋市中区大須 4-2-48" },
-      "bandai-cross-store":   { lat: 35.225266, lng: 136.883301, region: "nagoya",   address: "名古屋市西区二方町 40 mozo 4F" }
+      "bandai-cross-store":   { lat: 35.225266, lng: 136.883301, region: "nagoya",   address: "名古屋市西区二方町 40 mozo 4F" },
+      "daiwa-laundry":        { lat: 35.167603, lng: 136.880585, region: "nagoya",   address: "名古屋市中村区椿町 18-10（館内 6F・10F・13F）" },
+      "maxwash-taikodori":    { lat: 35.167362, lng: 136.877426, region: "nagoya",   address: "名古屋市中村区太閤 4-9-25（ホテルリブマックス 1F）" },
+      "ouan-laundry":         { lat: 36.138620, lng: 137.251890, region: "takayama", address: "岐阜県高山市花里町 4-313（高山桜庵 13F）" },
+      "hakubakan-takayama":   { lat: 36.144901, lng: 137.249710, region: "takayama", address: "岐阜県高山市昭和町 2-73-2" },
+      "dash-sakae-laundry":   { lat: 35.165428, lng: 136.892502, region: "nagoya",   address: "名古屋市中区栄 1-17-30 メゾン御園 1F" },
+      "beaute-meieki-laundry":{ lat: 35.164780, lng: 136.891754, region: "nagoya",   address: "名古屋市中村区名駅南 2-3-7" }
     };
 
     var TRANSIT_LEGS = [
@@ -2440,10 +2541,13 @@
           lng = c.lng + Math.cos(angle) * r * 1.2;
         }
         var isToy = sug.zone === "toys" || sug.interests.indexOf("gunpla") !== -1;
+        var isLaundry = sug.zone === "laundry" || sug.interests.indexOf("laundry") !== -1;
+        var pinClass = isLaundry ? "map-pin-laundry" : (isToy ? "map-pin-toy" : "map-pin-sug");
+        var pinColorVar = isLaundry ? "var(--chart-2)" : (isToy ? "var(--chart-4)" : "var(--chart-1)");
         var pinNum = idx + 1;
         var icon = window.L.divIcon({
           className: "",
-          html: '<div class="map-pin ' + (isToy ? "map-pin-toy" : "map-pin-sug") + '">' + pinNum + '</div>',
+          html: '<div class="map-pin ' + pinClass + '">' + pinNum + '</div>',
           iconSize: [26, 26],
           iconAnchor: [13, 13],
           popupAnchor: [0, -13]
@@ -2451,7 +2555,7 @@
         var gUrl = googleMapsUrl(sug.jp, c.address, c);
         var popupHtml =
           '<div style="font-size:12px;line-height:1.45;">' +
-            '<div style="font-size:10px;font-weight:700;color:' + (isToy ? "var(--chart-4)" : "var(--chart-1)") + ';margin-bottom:2px;">#' + pinNum + ' · ' + escapeHtml(t(sug.status)) + '</div>' +
+            '<div style="font-size:10px;font-weight:700;color:' + pinColorVar + ';margin-bottom:2px;">#' + pinNum + ' · ' + escapeHtml(t(sug.status)) + '</div>' +
             '<div style="font-weight:700;font-size:13px;color:var(--foreground);">' + escapeHtml(t(sug.name)) + '</div>' +
             '<div style="font-size:11px;color:var(--muted-foreground);margin-top:2px;">' + escapeHtml(c.address) + '</div>' +
             '<div style="font-size:11px;color:var(--primary);margin-top:3px;font-weight:500;">' + escapeHtml(t(sug.distance)) + '</div>' +
@@ -2513,8 +2617,8 @@
 
     function renderExplore() {
       var ui = UI[state.lang];
-      var zones = ["all", "meieki", "sakae", "takayama", "toys", "dinners", "airport"];
-      var interests = ["all", "luxury", "art", "vehicles", "gunpla", "winter", "dining"];
+      var zones = ["all", "meieki", "sakae", "takayama", "toys", "laundry", "dinners", "airport"];
+      var interests = ["all", "luxury", "art", "vehicles", "gunpla", "laundry", "winter", "dining"];
 
       var filterBar = '<section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 mb-5">';
       filterBar += '<div class="flex items-center justify-between gap-2 sm:hidden mb-2">';
@@ -2599,6 +2703,7 @@
         mapSection += '<span class="inline-flex items-center gap-1.5"><span class="inline-flex items-center justify-center w-4 h-4 rounded text-[10px] font-bold text-white" style="background:#2c6e49;">★</span>' + escapeHtml(ui.mapLegendDinner) + '</span>';
         mapSection += '<span class="inline-flex items-center gap-1.5"><span class="inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold text-white" style="background:#2563eb;">1</span>' + escapeHtml(ui.mapLegendSpot) + '</span>';
         mapSection += '<span class="inline-flex items-center gap-1.5"><span class="inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold text-white" style="background:#7c3aed;">G</span>' + escapeHtml(ui.mapLegendToy) + '</span>';
+        mapSection += '<span class="inline-flex items-center gap-1.5"><span class="inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold text-white" style="background:#0d9488;">L</span>' + escapeHtml(ui.mapLegendLaundry) + '</span>';
         mapSection += '</div>';
 
         mapSection += '<div>';
@@ -2613,8 +2718,10 @@
         filtered.forEach(function (sug, idx) {
           if (!SUG_COORDS[sug.id]) return;
           var isToy = sug.zone === "toys" || sug.interests.indexOf("gunpla") !== -1;
+          var isLaundry = sug.zone === "laundry" || sug.interests.indexOf("laundry") !== -1;
+          var chipColor = isLaundry ? "#0d9488" : (isToy ? "#7c3aed" : "#2563eb");
           mapSection += '<button type="button" data-action="focus-marker" data-marker="sug:' + sug.id + '" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-[var(--foreground)] transition-colors cursor-pointer shrink-0">' +
-            '<span class="inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold text-white tabular-nums" style="background:' + (isToy ? "#7c3aed" : "#2563eb") + ';">' + (idx + 1) + '</span>' +
+            '<span class="inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold text-white tabular-nums" style="background:' + chipColor + ';">' + (idx + 1) + '</span>' +
             escapeHtml(t(sug.name)) + '</button>';
         });
         mapSection += '</div></div>';
@@ -2630,6 +2737,14 @@
         gunplaBanner += '</div>';
       }
 
+      var laundryBanner = "";
+      if (state.filterZone === "laundry" || state.filterInterest === "laundry") {
+        laundryBanner = '<div class="mb-5 p-4 rounded-xl border border-[var(--border)] bg-[var(--card)] border-l-4 border-l-[var(--chart-2)]">';
+        laundryBanner += '<div class="text-sm font-semibold text-[var(--foreground)]">🧺 ' + escapeHtml(ui.laundryBannerTitle) + '</div>';
+        laundryBanner += '<p class="text-xs text-[var(--muted-foreground)] mt-1 leading-relaxed">' + escapeHtml(ui.laundryBannerBody) + '</p>';
+        laundryBanner += '</div>';
+      }
+
       var cardsHtml = "";
       if (filtered.length === 0) {
         cardsHtml = '<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">' + escapeHtml(ui.noMatches) + '</div>';
@@ -2643,6 +2758,8 @@
           var photoSrc = photoKey ? PHOTOS[photoKey] : "";
           var coords = SUG_COORDS[sug.id];
           var isToy = sug.zone === "toys" || sug.interests.indexOf("gunpla") !== -1;
+          var isLaundry = sug.zone === "laundry" || sug.interests.indexOf("laundry") !== -1;
+          var pinBg = isLaundry ? "#0d9488" : (isToy ? "#7c3aed" : "#2563eb");
           var pinNum = idx + 1;
 
           cardsHtml += '<article id="sug-card-' + sug.id + '" class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col justify-between">';
@@ -2651,12 +2768,15 @@
             cardsHtml += '<div class="relative w-full h-36 overflow-hidden border-b border-[var(--card-border)]">';
             cardsHtml += '<img src="' + photoSrc + '" alt="' + escapeHtml(t(sug.name)) + '" class="w-full h-full object-cover" loading="lazy" />';
             if (coords) {
-              cardsHtml += '<button type="button" data-action="focus-marker" data-marker="sug:' + sug.id + '" title="' + escapeHtml(ui.showOnMap) + '" class="absolute top-2.5 left-2.5 inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold text-white border-2 border-white shadow cursor-pointer tabular-nums" style="background:' + (isToy ? "#7c3aed" : "#2563eb") + ';">' + pinNum + '</button>';
+              cardsHtml += '<button type="button" data-action="focus-marker" data-marker="sug:' + sug.id + '" title="' + escapeHtml(ui.showOnMap) + '" class="absolute top-2.5 left-2.5 inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold text-white border-2 border-white shadow cursor-pointer tabular-nums" style="background:' + pinBg + ';">' + pinNum + '</button>';
             }
             cardsHtml += '</div>';
           }
           cardsHtml += '<div class="p-4">';
           cardsHtml += '<div class="flex flex-wrap items-center gap-1.5 mb-2">';
+          if (!photoSrc && coords) {
+            cardsHtml += '<button type="button" data-action="focus-marker" data-marker="sug:' + sug.id + '" title="' + escapeHtml(ui.showOnMap) + '" class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold text-white shadow-sm cursor-pointer tabular-nums shrink-0" style="background:' + pinBg + ';">' + pinNum + '</button>';
+          }
           cardsHtml += '<span class="text-xs font-semibold px-2 py-0.5 rounded border ' + statusClass + '">' + escapeHtml(t(sug.status)) + '</span>';
           cardsHtml += '</div>';
           cardsHtml += '<h3 class="text-sm font-semibold text-[var(--foreground)] leading-snug">' + escapeHtml(t(sug.name)) + '</h3>';
@@ -2716,7 +2836,7 @@
       }
       closuresHtml += '</section>';
 
-      return filterBar + mapSection + gunplaBanner + cardsHtml + closuresHtml;
+      return filterBar + mapSection + gunplaBanner + laundryBanner + cardsHtml + closuresHtml;
     }
 
     function renderTransitGuide() {
