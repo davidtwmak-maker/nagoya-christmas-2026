@@ -1424,6 +1424,7 @@
       {
         id: "daiwa-laundry",
         zone: "laundry",
+        extraZones: ["meieki"],
         interests: ["laundry"],
         slots: ["d1-eve", "d3-am"],
         name: { en: "⭐ On-Site: Daiwa Roynet 6F / 10F / 13F Coin Laundry", zh: "⭐ 館內：大和ROYNET 6F／10F／13F 投幣洗衣房" },
@@ -1438,6 +1439,7 @@
       {
         id: "maxwash-taikodori",
         zone: "laundry",
+        extraZones: ["meieki"],
         interests: ["laundry"],
         slots: ["d1-eve", "d3-am"],
         name: { en: "MAX WASH & CAFE Nagoya Taiko-dori (24h Cashless)", zh: "MAX WASH & CAFE 名古屋太閤通口店（24H 現代洗衣咖啡廳）" },
@@ -1452,6 +1454,7 @@
       {
         id: "ouan-laundry",
         zone: "laundry",
+        extraZones: ["takayama"],
         interests: ["laundry"],
         slots: ["d3-pm", "d4-pm"],
         name: { en: "⭐ On-Site: Takayama Ouan 13F Free Washers & Dryers", zh: "⭐ 館內：高山櫻庵 13F 免費洗衣機 & 烘乾機" },
@@ -1466,6 +1469,7 @@
       {
         id: "hakubakan-takayama",
         zone: "laundry",
+        extraZones: ["takayama"],
         interests: ["laundry"],
         slots: ["d4-pm"],
         name: { en: "Soft Laundry Hakubakan Core 21 Mall (Takayama Backup)", zh: "白馬館自助洗衣 Core 21 Mall 店（高山備選）" },
@@ -1480,6 +1484,7 @@
       {
         id: "dash-sakae-laundry",
         zone: "laundry",
+        extraZones: ["sakae", "meieki"],
         interests: ["laundry"],
         slots: ["d5-eve", "d6-early"],
         name: { en: "⭐ Coin Laundry Dash Sakae (Closest to JAL City Nishiki)", zh: "⭐ Coin Laundry Dash 榮店（錦 JALシティ最近 24H 洗衣）" },
@@ -1494,6 +1499,7 @@
       {
         id: "beaute-meieki-laundry",
         zone: "laundry",
+        extraZones: ["sakae", "meieki"],
         interests: ["laundry"],
         slots: ["d5-eve", "d6-early"],
         name: { en: "⭐ Coin Laundry Beaute Meieki-Minami (Cleanest near JAL City)", zh: "⭐ Coin Laundry Beaute 名駅南店（高評價新淨洗衣店）" },
@@ -2408,7 +2414,9 @@
 
     function getFilteredSuggestions() {
       return SUGGESTIONS.filter(function (s) {
-        var okZone = state.filterZone === "all" || s.zone === state.filterZone;
+        var okZone = state.filterZone === "all" ||
+          s.zone === state.filterZone ||
+          (s.extraZones && s.extraZones.indexOf(state.filterZone) !== -1);
         var okInt = state.filterInterest === "all" || s.interests.indexOf(state.filterInterest) !== -1;
         return okZone && okInt;
       });
@@ -2480,10 +2488,12 @@
         if (region === "takayama") takayamaPoints.push([lat, lng]);
       }
 
-      // Compute micro-offsets for co-located suggestion pins (e.g. Midland Square / HAERA / Takayama Ouan)
+      // Compute offsets for co-located suggestion pins (Midland Square, HAERA, or on-site hotel laundry/onsen)
       var coordGroups = {};
+      var baseKeys = {};
       bases.forEach(function (base) {
         var bKey = base.lat.toFixed(5) + "," + base.lng.toFixed(5);
+        baseKeys[bKey] = true;
         if (!coordGroups[bKey]) coordGroups[bKey] = [];
         coordGroups[bKey].push("base:" + base.id);
       });
@@ -2533,12 +2543,28 @@
         var lng = c.lng;
         var key = c.lat.toFixed(5) + "," + c.lng.toFixed(5);
         var grp = coordGroups[key];
+        var overlapsBase = Boolean(baseKeys[key]);
         if (grp && grp.length > 1) {
-          var pos = grp.indexOf(sug.id);
-          var angle = (2 * Math.PI * pos) / grp.length - Math.PI / 2;
-          var r = 0.00024;
-          lat = c.lat + Math.sin(angle) * r;
-          lng = c.lng + Math.cos(angle) * r * 1.2;
+          var sugOnly = grp.filter(function (item) { return item.indexOf("base:") !== 0; });
+          var pos = sugOnly.indexOf(sug.id);
+          if (overlapsBase) {
+            var baseAngles = [Math.PI * 0.25, Math.PI * 0.75, -Math.PI * 0.25, -Math.PI * 0.75];
+            var ang = baseAngles[pos % baseAngles.length];
+            var rBase = 0.00095;
+            lat = c.lat + Math.sin(ang) * rBase;
+            lng = c.lng + Math.cos(ang) * rBase * 1.15;
+            window.L.polyline([[c.lat, c.lng], [lat, lng]], {
+              color: "#0d9488",
+              weight: 2,
+              dashArray: "3,4",
+              opacity: 0.75
+            }).addTo(map);
+          } else {
+            var angle = (2 * Math.PI * pos) / sugOnly.length - Math.PI / 2;
+            var r = 0.00032;
+            lat = c.lat + Math.sin(angle) * r;
+            lng = c.lng + Math.cos(angle) * r * 1.2;
+          }
         }
         var isToy = sug.zone === "toys" || sug.interests.indexOf("gunpla") !== -1;
         var isLaundry = sug.zone === "laundry" || sug.interests.indexOf("laundry") !== -1;
@@ -2564,7 +2590,7 @@
               '<button type="button" data-action="jump-card" data-sug="' + sug.id + '" style="font-size:11px;font-weight:600;color:var(--foreground);background:var(--secondary);border:1px solid var(--border);border-radius:6px;padding:2px 8px;cursor:pointer;">' + escapeHtml(ui.jumpToCard) + '</button>' +
             '</div>' +
           '</div>';
-        var m = window.L.marker([lat, lng], { icon: icon, zIndexOffset: 200 }).addTo(map);
+        var m = window.L.marker([lat, lng], { icon: icon, zIndexOffset: isLaundry ? 350 : 200 }).addTo(map);
         m.bindPopup(popupHtml);
         exploreMarkers["sug:" + sug.id] = { marker: m, lat: lat, lng: lng };
         trackPoint(lat, lng, c.region);
@@ -2630,7 +2656,7 @@
       filterBar += '<div class="space-y-3">';
       filterBar += '<div>';
       filterBar += '<div class="hidden sm:block text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] mb-1.5">' + escapeHtml(ui.zoneLabel) + '</div>';
-      filterBar += '<div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap no-scrollbar">';
+      filterBar += '<div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap sm:flex-wrap sm:whitespace-normal no-scrollbar">';
       zones.forEach(function (z) {
         var active = state.filterZone === z;
         filterBar += '<button type="button" data-action="set-zone" data-zone="' + z + '" class="text-xs font-medium px-2.5 py-1.5 rounded-lg border transition-colors cursor-pointer ' +
