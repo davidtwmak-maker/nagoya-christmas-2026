@@ -6,6 +6,8 @@
   <title>Nagoya Christmas 2026 — Reserved Anchors &amp; Site Explorer</title>
   <meta name="description" content="Interactive blank-slate itinerary builder and inside-site visitor guide for the Dec 23–29, 2026 Nagoya, Takayama, Shirakawa-go &amp; Suzuka family trip." />
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
     :root {
       --background: #faf9f6;
@@ -78,6 +80,34 @@
     .surface-tint-chart2 { background-color: color-mix(in srgb, var(--chart-2) 12%, transparent); }
     .surface-tint-chart3 { background-color: color-mix(in srgb, var(--chart-3) 12%, transparent); }
     .surface-tint-chart4 { background-color: color-mix(in srgb, var(--chart-4) 12%, transparent); }
+    .map-shell { isolation: isolate; position: relative; z-index: 0; }
+    .leaflet-container { font-family: inherit; background: var(--content); }
+    @media (prefers-color-scheme: dark) {
+      .leaflet-tile-pane { filter: invert(96%) hue-rotate(180deg) brightness(90%) contrast(92%) saturate(80%); }
+    }
+    .leaflet-popup-content-wrapper {
+      background: var(--card);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+    }
+    .leaflet-popup-tip { background: var(--card); }
+    .leaflet-popup-content { margin: 11px 13px; min-width: 215px; max-width: 270px; }
+    .leaflet-container a.leaflet-popup-close-button { color: var(--muted-foreground); padding: 6px 8px 0 0; }
+    .map-pin {
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 11px; line-height: 1;
+      color: #ffffff; border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.32);
+      transition: transform 0.12s ease;
+    }
+    .map-pin:hover { transform: scale(1.14); }
+    .map-pin-sug { width: 26px; height: 26px; border-radius: 9999px; background: #2563eb; }
+    .map-pin-toy { width: 26px; height: 26px; border-radius: 9999px; background: #7c3aed; }
+    .map-pin-hotel { width: 30px; height: 30px; border-radius: 8px; background: #8c2f39; font-size: 13px; }
+    .map-pin-dinner { width: 28px; height: 28px; border-radius: 8px; background: #2c6e49; font-size: 12px; }
+    .card-flash { outline: 2px solid var(--primary); outline-offset: 2px; transition: outline-color 0.4s ease; }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -191,7 +221,22 @@
         transitHeroSubtitle: "Exact trains, subways, buses, walking times & ticket tips connecting every reserved hotel, attraction & restaurant",
         transitTipsTitle: "IC Cards, Tickets & Luggage Essentials",
         transitDuration: "Duration",
-        transitTicket: "Ticket / Tip"
+        transitTicket: "Ticket / Tip",
+        mapTitle: "Zone Map & Locations",
+        mapSummary: "{spots} spots · {bases} bases/anchors",
+        mapHide: "Hide Map",
+        mapShow: "Show Map",
+        mapFocusNagoya: "Nagoya",
+        mapFocusTakayama: "Takayama",
+        mapFocusAll: "Fit All",
+        mapLegendHotel: "Base Hotel",
+        mapLegendDinner: "Reserved Dinner",
+        mapLegendSpot: "Suggested Spot (#)",
+        mapLegendToy: "Gunpla & Toys",
+        showOnMap: "Locate on Map",
+        openGoogleMaps: "Google Maps ↗",
+        jumpToCard: "View Card ↓",
+        mapChipsHint: "Tap any hotel or numbered spot to focus it on the map:"
       },
       zh: {
         title: "名古屋・高山・鈴鹿 旅程探索",
@@ -262,7 +307,22 @@
         transitHeroSubtitle: "涵蓋機場、兩間名古屋酒店、吉卜力、高山、白川鄉、鐵道館、鈴鹿賽車場及各餐廳的實際路線與轉乘貼士",
         transitTipsTitle: "IC 卡、特急車票與大行李轉運須知",
         transitDuration: "車程時間",
-        transitTicket: "購票 / 轉乘貼士"
+        transitTicket: "購票 / 轉乘貼士",
+        mapTitle: "區域互動地圖與地點座標",
+        mapSummary: "{spots} 個推薦地點・{bases} 個下榻據點／已訂餐廳",
+        mapHide: "收起地圖",
+        mapShow: "展開地圖",
+        mapFocusNagoya: "聚焦名古屋",
+        mapFocusTakayama: "聚焦高山",
+        mapFocusAll: "全區域總覽",
+        mapLegendHotel: "下榻酒店",
+        mapLegendDinner: "已訂晚餐",
+        mapLegendSpot: "推薦地點 (#編號)",
+        mapLegendToy: "鋼普拉・模型店",
+        showOnMap: "地圖定位",
+        openGoogleMaps: "Google 地圖 ↗",
+        jumpToCard: "查看卡片 ↓",
+        mapChipsHint: "點選酒店或編號地點即可於地圖即時定位："
       }
     };
 
@@ -1189,7 +1249,7 @@
         slots: ["d4-pm"],
         name: { en: "Kominka Restaurant FUDO — 26 Dec Dinner Pick", zh: "古民家餐廳 FUDO（26/12 高山法日料理）" },
         jp: "古民家レストラン FUDO",
-        distance: { en: "Central Takayama · ~10 min walk / 4 min taxi from Takayama Ouan", zh: "高山市中心 · 高山櫻庵乘的士約 4 分鐘" },
+        distance: { en: "West Takayama (near Hida Art Museum) · ~7 min taxi from Takayama Ouan", zh: "高山市西側（近飛驒高山美術館）· 高山櫻庵乘的士約 7 分鐘" },
         status: { type: "open", en: "Online booking via TableCheck (Post-Christmas menu from 26 Dec)", zh: "可於 TableCheck 網上預約（12/26 起恢復常規菜單）" },
         desc: {
           en: "Atmospheric renovated Edo-period merchant house serving refined Hida gastronomy with sommelier pairings — easy TableCheck online reservation from abroad.",
@@ -1440,6 +1500,117 @@
       "bandai-cross-store": "gunpla"
     };
 
+    var MAP_BASES = [
+      {
+        id: "hotel-daiwa",
+        type: "hotel",
+        region: "nagoya",
+        zones: ["all", "meieki", "toys", "dinners"],
+        lat: 35.167603,
+        lng: 136.880585,
+        name: { en: "Base 1: Daiwa Roynet Nagoya Taiko Dori Side", zh: "據點 1：名古屋太閣通口大和ROYNET酒店" },
+        jp: "ダイワロイネットホテル名古屋太閤通口",
+        address: "愛知県名古屋市中村区椿町 18-10",
+        meta: { en: "Stay 23–25 Dec · 4 min walk JR Taiko-dori Exit", zh: "入住 23–25/12 · JR 太閤通口步行 4 分鐘" }
+      },
+      {
+        id: "hotel-jal",
+        type: "hotel",
+        region: "nagoya",
+        zones: ["all", "meieki", "sakae", "toys", "dinners"],
+        lat: 35.168804,
+        lng: 136.892685,
+        name: { en: "Base 3: Hotel JAL City Nagoya Nishiki", zh: "據點 3：名古屋錦 JALシティ酒店" },
+        jp: "ホテルJALシティ名古屋 錦",
+        address: "愛知県名古屋市中区錦 1-16-36",
+        meta: { en: "Stay 27–29 Dec · 7 min walk Fushimi Stn Exit 8", zh: "入住 27–29/12 · 伏見站 8 號出口步行 7 分鐘" }
+      },
+      {
+        id: "hotel-ouan",
+        type: "hotel",
+        region: "takayama",
+        zones: ["all", "takayama", "dinners"],
+        lat: 36.13862,
+        lng: 137.25189,
+        name: { en: "Base 2: Takayama Ouan Onsen Ryokan", zh: "據點 2：高山櫻庵溫泉酒店" },
+        jp: "飛騨花里の湯 高山桜庵",
+        address: "岐阜県高山市花里町 4-313",
+        meta: { en: "Stay 25–27 Dec · 5 min walk JR Takayama Stn", zh: "入住 25–27/12 · JR 高山站步行 5 分鐘" }
+      },
+      {
+        id: "res-togawa",
+        type: "dinner",
+        region: "nagoya",
+        zones: ["all", "sakae"],
+        lat: 35.163769,
+        lng: 136.906342,
+        name: { en: "Reserved Dinner: Togawa Unagi (24 Dec 18:45)", zh: "已訂晚餐：登河 炭燒鰻魚（12/24 18:45）" },
+        jp: "那古野炭焼きうなぎ・かしわ 登河 栄",
+        address: "愛知県名古屋市中区栄 3-28-119",
+        meta: { en: "Thu 24 Dec 18:45 · 5 min walk Yabacho Stn", zh: "12/24 (四) 18:45 · 矢場町站步行 5 分鐘" }
+      },
+      {
+        id: "res-kyoshi",
+        type: "dinner",
+        region: "takayama",
+        zones: ["all", "takayama"],
+        lat: 36.141144,
+        lng: 137.258179,
+        name: { en: "Reserved Dinner: Kyoshi Hida Sushi (25 Dec 18:00)", zh: "已訂晚餐：梗絲 飛驒牛創作壽司（12/25 18:00）" },
+        jp: "創作郷土寿司本舗 梗絲",
+        address: "岐阜県高山市本町 2-82",
+        meta: { en: "Fri 25 Dec 18:00 · 8 min walk from Takayama Ouan", zh: "12/25 (五) 18:00 · 高山櫻庵步行約 8 分鐘" }
+      },
+      {
+        id: "res-gomame",
+        type: "dinner",
+        region: "nagoya",
+        zones: ["all", "meieki"],
+        lat: 35.169418,
+        lng: 136.889145,
+        name: { en: "Reserved Dinner: Sumibi Yakitori Gomame (28 Dec 19:00)", zh: "已訂晚餐：炭火焼鳥 ごまめ（12/28 19:00）" },
+        jp: "炭火焼鳥 ごまめ",
+        address: "愛知県名古屋市中村区名駅 4-21-6",
+        meta: { en: "Mon 28 Dec 19:00 · 4 min walk Kokusai Center Stn", zh: "12/28 (一) 19:00 · 國際センター站步行 4 分鐘" }
+      }
+    ];
+
+    var SUG_COORDS = {
+      "midland-luxury":       { lat: 35.170773, lng: 136.885635, region: "nagoya",   address: "名古屋市中村区名駅 4-7-1 (B1F–4F)" },
+      "midland-sky":          { lat: 35.170773, lng: 136.885635, region: "nagoya",   address: "名古屋市中村区名駅 4-7-1 (44–46F)" },
+      "takashimaya":          { lat: 35.170750, lng: 136.883423, region: "nagoya",   address: "名古屋市中村区名駅 1-1-4" },
+      "noritake":             { lat: 35.177788, lng: 136.881287, region: "nagoya",   address: "名古屋市西区則武新町 3-1-36" },
+      "toyota-museum":        { lat: 35.181614, lng: 136.876663, region: "nagoya",   address: "名古屋市西区則武新町 4-1-35" },
+      "haera":                { lat: 35.169731, lng: 136.907120, region: "nagoya",   address: "名古屋市中区錦 3-25-1 (B2F–4F)" },
+      "conrad-tea":           { lat: 35.169731, lng: 136.907120, region: "nagoya",   address: "名古屋市中区錦 3-25-1 (31F)" },
+      "matsuzakaya-mucha":    { lat: 35.165657, lng: 136.907440, region: "nagoya",   address: "名古屋市中区栄 3-16-1 南館 7F" },
+      "yamazaki-mazak":       { lat: 35.171478, lng: 136.919662, region: "nagoya",   address: "名古屋市東区葵 1-19-30" },
+      "furukawa":             { lat: 35.168819, lng: 136.948578, region: "nagoya",   address: "名古屋市千種区池下町 2-50" },
+      "tiad-lounge":          { lat: 35.163857, lng: 136.909683, region: "nagoya",   address: "名古屋市中区栄 5-15-19" },
+      "hisaya-market":        { lat: 35.164920, lng: 136.908640, region: "nagoya",   address: "名古屋市中区栄 3-65 エディオン久屋広場" },
+      "oasis-mirai":          { lat: 35.171772, lng: 136.909058, region: "nagoya",   address: "名古屋市東区東桜 1-11-1" },
+      "hida-takayama-museum": { lat: 36.136749, lng: 137.240707, region: "takayama", address: "岐阜県高山市上岡本町 1-124-1" },
+      "sanmachi":             { lat: 36.141689, lng: 137.259521, region: "takayama", address: "岐阜県高山市上三之町" },
+      "takayama-jinya":       { lat: 36.139629, lng: 137.257690, region: "takayama", address: "岐阜県高山市八軒町 1-5" },
+      "yatai-kaikan":         { lat: 36.147839, lng: 137.260223, region: "takayama", address: "岐阜県高山市桜町 178" },
+      "miyagawa-illumination":{ lat: 36.140526, lng: 137.258835, region: "takayama", address: "岐阜県高山市本町 1-2 中橋周辺" },
+      "morning-markets":      { lat: 36.144630, lng: 137.258255, region: "takayama", address: "岐阜県高山市下三之町（宮川朝市・陣屋前朝市）" },
+      "ouan-onsen":           { lat: 36.138620, lng: 137.251890, region: "takayama", address: "岐阜県高山市花里町 4-313" },
+      "matsuki-ushi":         { lat: 36.143440, lng: 137.251968, region: "takayama", address: "岐阜県高山市花岡町 1-17" },
+      "fudo-takayama":        { lat: 36.135750, lng: 137.241791, region: "takayama", address: "岐阜県高山市西之一色町 3-936-1" },
+      "aji-no-yohei":         { lat: 36.140747, lng: 137.259735, region: "takayama", address: "岐阜県高山市上三之町 105" },
+      "imahan-midland":       { lat: 35.170773, lng: 136.885635, region: "nagoya",   address: "名古屋市中村区名駅 4-7-1 (41F)" },
+      "kisentei-midland":     { lat: 35.170773, lng: 136.885635, region: "nagoya",   address: "名古屋市中村区名駅 4-7-1 (41F)" },
+      "gradations-midland":   { lat: 35.170773, lng: 136.885635, region: "nagoya",   address: "名古屋市中村区名駅 4-7-1 (41F)" },
+      "flight-of-dreams":     { lat: 34.858509, lng: 136.809021, region: "airport",  address: "愛知県常滑市セントレア 1-1" },
+      "gundam-base-nagoya":   { lat: 35.187262, lng: 136.944409, region: "nagoya",   address: "名古屋市東区矢田南 4-102-3 (3F)" },
+      "yodobashi-meitetsu":   { lat: 35.169827, lng: 136.884384, region: "nagoya",   address: "名古屋市中村区名駅 1-2-1 (4F)" },
+      "bic-nagoya-west":      { lat: 35.170307, lng: 136.879837, region: "nagoya",   address: "名古屋市中村区椿町 6-9" },
+      "bic-gate-tower":       { lat: 35.171558, lng: 136.883072, region: "nagoya",   address: "名古屋市中村区名駅 1-1-3 (9–10F)" },
+      "joshin-osu":           { lat: 35.160347, lng: 136.906311, region: "nagoya",   address: "名古屋市中区大須 4-2-48" },
+      "bandai-cross-store":   { lat: 35.225266, lng: 136.883301, region: "nagoya",   address: "名古屋市西区二方町 40 mozo 4F" }
+    };
+
     var TRANSIT_LEGS = [
       {
         day: { en: "Day 1 (23/12) & Day 7 (29/12)", zh: "Day 1 (23/12) 及 Day 7 (29/12)" },
@@ -1585,10 +1756,15 @@
       filterInterest: "all",
       mobileFiltersOpen: false,
       closuresExpanded: false,
+      mapExpanded: true,
+      mapFocus: "auto",
       openDrawers: {},
       pins: {},
       copiedFeedback: false
     };
+
+    var exploreMap = null;
+    var exploreMarkers = {};
 
     function loadState() {
       try {
@@ -2123,6 +2299,218 @@
       return html;
     }
 
+    function googleMapsUrl(jpName, address, coords) {
+      var q = (jpName ? jpName + " " : "") + (address || "");
+      if (!q.trim() && coords) q = coords.lat + "," + coords.lng;
+      return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q.trim());
+    }
+
+    function getFilteredSuggestions() {
+      return SUGGESTIONS.filter(function (s) {
+        var okZone = state.filterZone === "all" || s.zone === state.filterZone;
+        var okInt = state.filterInterest === "all" || s.interests.indexOf(state.filterInterest) !== -1;
+        return okZone && okInt;
+      });
+    }
+
+    function getVisibleBases(filtered) {
+      var hasNagoya = filtered.some(function (s) { return SUG_COORDS[s.id] && SUG_COORDS[s.id].region === "nagoya"; });
+      var hasTakayama = filtered.some(function (s) { return SUG_COORDS[s.id] && SUG_COORDS[s.id].region === "takayama"; });
+      return MAP_BASES.filter(function (b) {
+        if (b.zones.indexOf(state.filterZone) === -1) return false;
+        if (state.filterZone === "all" || state.filterZone === "dinners") {
+          if (b.region === "nagoya" && !hasNagoya && filtered.length > 0) return false;
+          if (b.region === "takayama" && !hasTakayama && filtered.length > 0) return false;
+        }
+        return true;
+      });
+    }
+
+    function destroyExploreMap() {
+      if (exploreMap) {
+        try { exploreMap.remove(); } catch (e) {}
+        exploreMap = null;
+      }
+      exploreMarkers = {};
+    }
+
+    function getActiveRegions(filtered, bases) {
+      var regions = {};
+      filtered.forEach(function (s) {
+        var c = SUG_COORDS[s.id];
+        if (c) regions[c.region] = true;
+      });
+      bases.forEach(function (b) {
+        if (b.region) regions[b.region] = true;
+      });
+      return regions;
+    }
+
+    function mountExploreMap() {
+      destroyExploreMap();
+      if (!state.mapExpanded) return;
+      var container = document.getElementById("zone-leaflet-map");
+      if (!container || typeof window.L === "undefined") return;
+
+      var ui = UI[state.lang];
+      var filtered = getFilteredSuggestions();
+      var bases = getVisibleBases(filtered);
+      var regions = getActiveRegions(filtered, bases);
+      var hasMultiCity = Boolean(regions.nagoya && regions.takayama);
+
+      var map = window.L.map(container, {
+        scrollWheelZoom: false,
+        zoomControl: true
+      });
+      exploreMap = map;
+
+      window.L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+        attribution: "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ, USGS, Intermap, iPC, NRCAN, Esri Japan, METI",
+        maxZoom: 19
+      }).addTo(map);
+
+      var allPoints = [];
+      var nagoyaPoints = [];
+      var takayamaPoints = [];
+
+      function trackPoint(lat, lng, region) {
+        allPoints.push([lat, lng]);
+        if (region === "nagoya") nagoyaPoints.push([lat, lng]);
+        if (region === "takayama") takayamaPoints.push([lat, lng]);
+      }
+
+      // Compute micro-offsets for co-located suggestion pins (e.g. Midland Square / HAERA / Takayama Ouan)
+      var coordGroups = {};
+      bases.forEach(function (base) {
+        var bKey = base.lat.toFixed(5) + "," + base.lng.toFixed(5);
+        if (!coordGroups[bKey]) coordGroups[bKey] = [];
+        coordGroups[bKey].push("base:" + base.id);
+      });
+      filtered.forEach(function (sug) {
+        var c = SUG_COORDS[sug.id];
+        if (!c) return;
+        var key = c.lat.toFixed(5) + "," + c.lng.toFixed(5);
+        if (!coordGroups[key]) coordGroups[key] = [];
+        coordGroups[key].push(sug.id);
+      });
+
+      // Add base hotels & confirmed dinners
+      bases.forEach(function (base) {
+        var isHotel = base.type === "hotel";
+        var iconHtml = '<div class="map-pin ' + (isHotel ? "map-pin-hotel" : "map-pin-dinner") + '">' + (isHotel ? "H" : "★") + '</div>';
+        var icon = window.L.divIcon({
+          className: "",
+          html: iconHtml,
+          iconSize: isHotel ? [30, 30] : [28, 28],
+          iconAnchor: isHotel ? [15, 15] : [14, 14],
+          popupAnchor: [0, -14]
+        });
+        var gUrl = googleMapsUrl(base.jp, base.address, base);
+        var popupHtml =
+          '<div style="font-size:12px;line-height:1.45;">' +
+            '<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:' + (isHotel ? "var(--primary)" : "var(--success)") + ';margin-bottom:2px;">' +
+              escapeHtml(isHotel ? ui.mapLegendHotel : ui.mapLegendDinner) +
+            '</div>' +
+            '<div style="font-weight:700;font-size:13px;color:var(--foreground);">' + escapeHtml(t(base.name)) + '</div>' +
+            '<div style="font-size:11px;color:var(--muted-foreground);margin-top:2px;">' + escapeHtml(base.address) + '</div>' +
+            '<div style="font-size:11px;color:var(--foreground);margin-top:4px;">' + escapeHtml(t(base.meta)) + '</div>' +
+            '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">' +
+              '<a href="' + gUrl + '" target="_blank" rel="noopener noreferrer" style="font-size:11px;font-weight:600;color:var(--primary);text-decoration:underline;">' + escapeHtml(ui.openGoogleMaps) + '</a>' +
+            '</div>' +
+          '</div>';
+        var m = window.L.marker([base.lat, base.lng], { icon: icon, zIndexOffset: isHotel ? 500 : 400 }).addTo(map);
+        m.bindPopup(popupHtml);
+        exploreMarkers["base:" + base.id] = { marker: m, lat: base.lat, lng: base.lng };
+        trackPoint(base.lat, base.lng, base.region);
+      });
+
+      // Add numbered suggestion pins
+      filtered.forEach(function (sug, idx) {
+        var c = SUG_COORDS[sug.id];
+        if (!c) return;
+        var lat = c.lat;
+        var lng = c.lng;
+        var key = c.lat.toFixed(5) + "," + c.lng.toFixed(5);
+        var grp = coordGroups[key];
+        if (grp && grp.length > 1) {
+          var pos = grp.indexOf(sug.id);
+          var angle = (2 * Math.PI * pos) / grp.length - Math.PI / 2;
+          var r = 0.00024;
+          lat = c.lat + Math.sin(angle) * r;
+          lng = c.lng + Math.cos(angle) * r * 1.2;
+        }
+        var isToy = sug.zone === "toys" || sug.interests.indexOf("gunpla") !== -1;
+        var pinNum = idx + 1;
+        var icon = window.L.divIcon({
+          className: "",
+          html: '<div class="map-pin ' + (isToy ? "map-pin-toy" : "map-pin-sug") + '">' + pinNum + '</div>',
+          iconSize: [26, 26],
+          iconAnchor: [13, 13],
+          popupAnchor: [0, -13]
+        });
+        var gUrl = googleMapsUrl(sug.jp, c.address, c);
+        var popupHtml =
+          '<div style="font-size:12px;line-height:1.45;">' +
+            '<div style="font-size:10px;font-weight:700;color:' + (isToy ? "var(--chart-4)" : "var(--chart-1)") + ';margin-bottom:2px;">#' + pinNum + ' · ' + escapeHtml(t(sug.status)) + '</div>' +
+            '<div style="font-weight:700;font-size:13px;color:var(--foreground);">' + escapeHtml(t(sug.name)) + '</div>' +
+            '<div style="font-size:11px;color:var(--muted-foreground);margin-top:2px;">' + escapeHtml(c.address) + '</div>' +
+            '<div style="font-size:11px;color:var(--primary);margin-top:3px;font-weight:500;">' + escapeHtml(t(sug.distance)) + '</div>' +
+            '<div style="margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+              '<a href="' + gUrl + '" target="_blank" rel="noopener noreferrer" style="font-size:11px;font-weight:600;color:var(--primary);text-decoration:underline;">' + escapeHtml(ui.openGoogleMaps) + '</a>' +
+              '<button type="button" data-action="jump-card" data-sug="' + sug.id + '" style="font-size:11px;font-weight:600;color:var(--foreground);background:var(--secondary);border:1px solid var(--border);border-radius:6px;padding:2px 8px;cursor:pointer;">' + escapeHtml(ui.jumpToCard) + '</button>' +
+            '</div>' +
+          '</div>';
+        var m = window.L.marker([lat, lng], { icon: icon, zIndexOffset: 200 }).addTo(map);
+        m.bindPopup(popupHtml);
+        exploreMarkers["sug:" + sug.id] = { marker: m, lat: lat, lng: lng };
+        trackPoint(lat, lng, c.region);
+      });
+
+      // Fit bounds smartly based on active region / focus
+      var targetPoints = allPoints;
+      if (hasMultiCity) {
+        var effectiveFocus = state.mapFocus === "auto" ? "nagoya" : state.mapFocus;
+        if (effectiveFocus === "nagoya" && nagoyaPoints.length > 0) targetPoints = nagoyaPoints;
+        else if (effectiveFocus === "takayama" && takayamaPoints.length > 0) targetPoints = takayamaPoints;
+      }
+
+      if (targetPoints.length === 1) {
+        map.setView(targetPoints[0], 15);
+      } else if (targetPoints.length > 1) {
+        map.fitBounds(window.L.latLngBounds(targetPoints), { padding: [36, 36], maxZoom: 16 });
+      } else {
+        map.setView([35.1707, 136.8856], 13);
+      }
+    }
+
+    function focusMapMarker(markerKey) {
+      if (!state.mapExpanded) {
+        state.mapExpanded = true;
+        render();
+      }
+      var section = document.getElementById("zone-map-section");
+      if (section) {
+        section.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      var entry = exploreMarkers[markerKey];
+      if (exploreMap && entry) {
+        exploreMap.setView([entry.lat, entry.lng], 16, { animate: true });
+        setTimeout(function () {
+          if (entry.marker) entry.marker.openPopup();
+        }, 180);
+      }
+    }
+
+    function scrollToCard(sugId) {
+      var card = document.getElementById("sug-card-" + sugId);
+      if (!card) return;
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+      card.classList.add("card-flash");
+      setTimeout(function () {
+        card.classList.remove("card-flash");
+      }, 1800);
+    }
+
     function renderExplore() {
       var ui = UI[state.lang];
       var zones = ["all", "meieki", "sakae", "takayama", "toys", "dinners", "airport"];
@@ -2163,6 +2551,77 @@
       filterBar += '</div></div>';
       filterBar += '</div></section>';
 
+      var filtered = getFilteredSuggestions();
+      var bases = getVisibleBases(filtered);
+      var regions = getActiveRegions(filtered, bases);
+      var hasMultiCity = Boolean(regions.nagoya && regions.takayama);
+      var activeFocus = hasMultiCity ? (state.mapFocus === "auto" ? "nagoya" : state.mapFocus) : "all";
+
+      // Interactive Zone Map & Locations Panel
+      var mapSection = '<section id="zone-map-section" class="mb-5 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">';
+      mapSection += '<div class="px-4 py-3 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">';
+      mapSection += '<div class="min-w-0">';
+      mapSection += '<div class="flex items-center gap-2 flex-wrap">';
+      mapSection += '<h2 class="text-sm font-semibold text-[var(--foreground)]">🗺️ ' + escapeHtml(ui.mapTitle) + '</h2>';
+      mapSection += '<span class="text-xs font-medium px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] tabular-nums">' +
+        escapeHtml(ui.mapSummary.replace("{spots}", String(filtered.length)).replace("{bases}", String(bases.length))) + '</span>';
+      mapSection += '</div>';
+      mapSection += '</div>';
+
+      mapSection += '<div class="flex items-center gap-1.5 flex-wrap">';
+      if (state.mapExpanded && hasMultiCity) {
+        [
+          { key: "nagoya", label: ui.mapFocusNagoya },
+          { key: "takayama", label: ui.mapFocusTakayama },
+          { key: "all", label: ui.mapFocusAll }
+        ].forEach(function (f) {
+          var isAct = activeFocus === f.key;
+          mapSection += '<button type="button" data-action="map-focus" data-focus="' + f.key + '" class="text-xs font-medium px-2.5 py-1 rounded-md border transition-colors cursor-pointer ' +
+            (isAct
+              ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+              : "bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]") +
+            '">' + escapeHtml(f.label) + '</button>';
+        });
+      }
+      mapSection += '<button type="button" data-action="toggle-map" class="text-xs font-medium px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-[var(--foreground)] transition-colors cursor-pointer">' +
+        escapeHtml(state.mapExpanded ? ui.mapHide : ui.mapShow) + (state.mapExpanded ? " ▲" : " ▼") + '</button>';
+      mapSection += '</div></div>';
+
+      if (state.mapExpanded) {
+        mapSection += '<div class="map-shell w-full h-[330px] sm:h-[410px] border-b border-[var(--card-border)]">';
+        mapSection += '<div id="zone-leaflet-map" class="w-full h-full"></div>';
+        mapSection += '</div>';
+
+        // Legend & Quick Jump Chips
+        mapSection += '<div class="px-4 py-3 bg-[var(--content)] space-y-2.5">';
+        mapSection += '<div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--muted-foreground)]">';
+        mapSection += '<span class="inline-flex items-center gap-1.5"><span class="inline-flex items-center justify-center w-4 h-4 rounded text-[10px] font-bold text-white" style="background:#8c2f39;">H</span>' + escapeHtml(ui.mapLegendHotel) + '</span>';
+        mapSection += '<span class="inline-flex items-center gap-1.5"><span class="inline-flex items-center justify-center w-4 h-4 rounded text-[10px] font-bold text-white" style="background:#2c6e49;">★</span>' + escapeHtml(ui.mapLegendDinner) + '</span>';
+        mapSection += '<span class="inline-flex items-center gap-1.5"><span class="inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold text-white" style="background:#2563eb;">1</span>' + escapeHtml(ui.mapLegendSpot) + '</span>';
+        mapSection += '<span class="inline-flex items-center gap-1.5"><span class="inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold text-white" style="background:#7c3aed;">G</span>' + escapeHtml(ui.mapLegendToy) + '</span>';
+        mapSection += '</div>';
+
+        mapSection += '<div>';
+        mapSection += '<div class="text-[11px] text-[var(--muted-foreground)] mb-1.5">' + escapeHtml(ui.mapChipsHint) + '</div>';
+        mapSection += '<div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap no-scrollbar pb-0.5">';
+        bases.forEach(function (base) {
+          var isH = base.type === "hotel";
+          mapSection += '<button type="button" data-action="focus-marker" data-marker="base:' + base.id + '" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-[var(--foreground)] transition-colors cursor-pointer shrink-0">' +
+            '<span class="inline-flex items-center justify-center w-4 h-4 rounded text-[10px] font-bold text-white" style="background:' + (isH ? "#8c2f39" : "#2c6e49") + ';">' + (isH ? "H" : "★") + '</span>' +
+            escapeHtml(t(base.name)) + '</button>';
+        });
+        filtered.forEach(function (sug, idx) {
+          if (!SUG_COORDS[sug.id]) return;
+          var isToy = sug.zone === "toys" || sug.interests.indexOf("gunpla") !== -1;
+          mapSection += '<button type="button" data-action="focus-marker" data-marker="sug:' + sug.id + '" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-[var(--foreground)] transition-colors cursor-pointer shrink-0">' +
+            '<span class="inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold text-white tabular-nums" style="background:' + (isToy ? "#7c3aed" : "#2563eb") + ';">' + (idx + 1) + '</span>' +
+            escapeHtml(t(sug.name)) + '</button>';
+        });
+        mapSection += '</div></div>';
+        mapSection += '</div>';
+      }
+      mapSection += '</section>';
+
       var gunplaBanner = "";
       if (state.filterZone === "toys" || state.filterInterest === "gunpla") {
         gunplaBanner = '<div class="mb-5 p-4 rounded-xl border border-[var(--border)] bg-[var(--card)] border-l-4 border-l-[var(--chart-1)]">';
@@ -2171,29 +2630,29 @@
         gunplaBanner += '</div>';
       }
 
-      var filtered = SUGGESTIONS.filter(function (s) {
-        var okZone = state.filterZone === "all" || s.zone === state.filterZone;
-        var okInt = state.filterInterest === "all" || s.interests.indexOf(state.filterInterest) !== -1;
-        return okZone && okInt;
-      });
-
       var cardsHtml = "";
       if (filtered.length === 0) {
         cardsHtml = '<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">' + escapeHtml(ui.noMatches) + '</div>';
       } else {
         cardsHtml = '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">';
-        filtered.forEach(function (sug) {
+        filtered.forEach(function (sug, idx) {
           var statusClass = sug.status.type === "limited"
             ? "surface-tint-warning text-[var(--warning)] border-[var(--warning)]"
             : "surface-tint-success text-[var(--success)] border-[var(--success)]";
           var photoKey = SUG_PHOTO_MAP[sug.id];
           var photoSrc = photoKey ? PHOTOS[photoKey] : "";
+          var coords = SUG_COORDS[sug.id];
+          var isToy = sug.zone === "toys" || sug.interests.indexOf("gunpla") !== -1;
+          var pinNum = idx + 1;
 
-          cardsHtml += '<article class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col justify-between">';
+          cardsHtml += '<article id="sug-card-' + sug.id + '" class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col justify-between">';
           cardsHtml += '<div>';
           if (photoSrc) {
-            cardsHtml += '<div class="w-full h-36 overflow-hidden border-b border-[var(--card-border)]">';
+            cardsHtml += '<div class="relative w-full h-36 overflow-hidden border-b border-[var(--card-border)]">';
             cardsHtml += '<img src="' + photoSrc + '" alt="' + escapeHtml(t(sug.name)) + '" class="w-full h-full object-cover" loading="lazy" />';
+            if (coords) {
+              cardsHtml += '<button type="button" data-action="focus-marker" data-marker="sug:' + sug.id + '" title="' + escapeHtml(ui.showOnMap) + '" class="absolute top-2.5 left-2.5 inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold text-white border-2 border-white shadow cursor-pointer tabular-nums" style="background:' + (isToy ? "#7c3aed" : "#2563eb") + ';">' + pinNum + '</button>';
+            }
             cardsHtml += '</div>';
           }
           cardsHtml += '<div class="p-4">';
@@ -2202,8 +2661,18 @@
           cardsHtml += '</div>';
           cardsHtml += '<h3 class="text-sm font-semibold text-[var(--foreground)] leading-snug">' + escapeHtml(t(sug.name)) + '</h3>';
           cardsHtml += '<div class="text-xs text-[var(--muted-foreground)] mt-0.5">' + escapeHtml(sug.jp) + '</div>';
-          cardsHtml += '<div class="text-xs font-medium text-[var(--primary)] mt-1.5">' + escapeHtml(t(sug.distance)) + '</div>';
+          if (coords && coords.address) {
+            cardsHtml += '<div class="text-xs text-[var(--muted-foreground)] mt-1">📍 ' + escapeHtml(coords.address) + '</div>';
+          }
+          cardsHtml += '<div class="text-xs font-medium text-[var(--primary)] mt-1">' + escapeHtml(t(sug.distance)) + '</div>';
           cardsHtml += '<p class="text-xs text-[var(--muted-foreground)] mt-2 leading-relaxed">' + escapeHtml(t(sug.desc)) + '</p>';
+          if (coords) {
+            var gUrl = googleMapsUrl(sug.jp, coords.address, coords);
+            cardsHtml += '<div class="mt-3 flex flex-wrap items-center gap-2">';
+            cardsHtml += '<button type="button" data-action="focus-marker" data-marker="sug:' + sug.id + '" class="text-xs font-medium px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] text-[var(--foreground)] transition-colors cursor-pointer">📍 ' + escapeHtml(ui.showOnMap) + '</button>';
+            cardsHtml += '<a href="' + gUrl + '" target="_blank" rel="noopener noreferrer" class="text-xs font-medium px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-[var(--link)] transition-colors">' + escapeHtml(ui.openGoogleMaps) + '</a>';
+            cardsHtml += '</div>';
+          }
           cardsHtml += '</div></div>';
 
           // Slot assignment buttons
@@ -2247,7 +2716,7 @@
       }
       closuresHtml += '</section>';
 
-      return filterBar + gunplaBanner + cardsHtml + closuresHtml;
+      return filterBar + mapSection + gunplaBanner + cardsHtml + closuresHtml;
     }
 
     function renderTransitGuide() {
@@ -2290,6 +2759,7 @@
     }
 
     function render() {
+      destroyExploreMap();
       renderHeader();
       var main = document.getElementById("main-content");
       if (state.activeTab === "itinerary") {
@@ -2300,6 +2770,7 @@
         main.innerHTML = renderTransitGuide();
       } else {
         main.innerHTML = renderExplore();
+        mountExploreMap();
       }
     }
 
@@ -2348,9 +2819,11 @@
         render();
       } else if (action === "set-zone") {
         state.filterZone = btn.getAttribute("data-zone");
+        state.mapFocus = "auto";
         render();
       } else if (action === "set-interest") {
         state.filterInterest = btn.getAttribute("data-interest");
+        state.mapFocus = "auto";
         render();
       } else if (action === "toggle-mobile-filters") {
         state.mobileFiltersOpen = !state.mobileFiltersOpen;
@@ -2358,6 +2831,16 @@
       } else if (action === "toggle-closures") {
         state.closuresExpanded = !state.closuresExpanded;
         render();
+      } else if (action === "toggle-map") {
+        state.mapExpanded = !state.mapExpanded;
+        render();
+      } else if (action === "map-focus") {
+        state.mapFocus = btn.getAttribute("data-focus");
+        render();
+      } else if (action === "focus-marker") {
+        focusMapMarker(btn.getAttribute("data-marker"));
+      } else if (action === "jump-card") {
+        scrollToCard(btn.getAttribute("data-sug"));
       }
     });
 
