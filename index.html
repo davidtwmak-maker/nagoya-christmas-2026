@@ -108,6 +108,7 @@
     .map-pin-laundry { width: 26px; height: 26px; border-radius: 9999px; background: #0d9488; }
     .map-pin-hotel { width: 30px; height: 30px; border-radius: 8px; background: #8c2f39; font-size: 13px; }
     .map-pin-dinner { width: 28px; height: 28px; border-radius: 8px; background: #2c6e49; font-size: 12px; }
+    .map-pin-dinner-pending { width: 28px; height: 28px; border-radius: 8px; background: #d97706; font-size: 12px; }
     .card-flash { outline: 2px solid var(--primary); outline-offset: 2px; transition: outline-color 0.4s ease; }
   </style>
 </head>
@@ -514,15 +515,28 @@
               en: "Car 01, seats 5D / 5C / 6D · Winter road weather delays possible",
               zh: "1 號車 5D / 5C / 6D 號位 · 冬季積雪或有行車延誤"
             }
+          },
+          {
+            time: "18:00 (TBC)",
+            status: "tbc",
+            title: { en: "Dinner Request: Pizzeria Bar Salute (サルーテ — Pending)", zh: "晚餐申請：PIZZERIA BAR Salute（待餐廳確認）" },
+            meta: {
+              en: "高山市花里町 5-13-14 · 5 min walk from Takayama Ouan · Preferred 18:00 (backup 17:30 / 18:30) · 2 adults + 1 child, regular table, à la carte Italian & stone-oven Neapolitan pizza (non-beef-heavy)",
+              zh: "高山市花里町 5-13-14 · 高山櫻庵步行約 5 分鐘 · 首選 18:00（後備 17:30／18:30）· 2 大 1 小普通枱 à la carte（石窯拿坡里薄餅及意菜，非牛肉主導）"
+            },
+            warning: {
+              en: "Pending restaurant confirmation via byFood concierge (free cancellation until 19 Dec 18:00 JST; service fee on hold until 19 Dec). Keep backup dinner picks handy until confirmed.",
+              zh: "經 byFood 提交申請中，待餐廳正式確認（12/19 18:00 JST 前可免費取消，服務費暫時 hold 住至 12/19；若未能確認再轉後備餐廳）。"
+            }
           }
         ],
         slots: [
           {
             id: "d4-pm",
-            time: "13:30–21:30",
-            label: { en: "D4 PM & Sat Dinner", zh: "D4 下午及週六晚餐" },
-            title: { en: "Takayama Free Afternoon, Evening & Saturday Dinner", zh: "返高山後自由活動及週六晚餐（未預約）" },
-            note: { en: "Saturday night in peak December — reserve dinner in advance!", zh: "12 月週六晚高人氣餐廳極易滿座，建議預先訂位！" }
+            time: "13:30–18:00",
+            label: { en: "D4 Takayama PM", zh: "D4 高山下午" },
+            title: { en: "Takayama Free Afternoon (Before 18:00 Salute TBC)", zh: "返高山後自由活動（18:00 Salute 待確認）" },
+            note: { en: "Salute 18:00 pending confirmation — backup Saturday dinner picks remain available in Around Your Bases", zh: "Salute 18:00 待確認；周邊精選仍保留後備週六晚餐選項供隨時切換" }
           }
         ]
       },
@@ -1663,6 +1677,19 @@
         meta: { en: "Fri 25 Dec 18:00 · 8 min walk from Takayama Ouan", zh: "12/25 (五) 18:00 · 高山櫻庵步行約 8 分鐘" }
       },
       {
+        id: "res-salute",
+        type: "dinner",
+        pending: true,
+        region: "takayama",
+        zones: ["all", "takayama", "dinners"],
+        lat: 36.141132,
+        lng: 137.252975,
+        name: { en: "Dinner (Pending): Pizzeria Bar Salute (26 Dec 18:00 TBC)", zh: "晚餐申請（待確認）：PIZZERIA BAR Salute（12/26 18:00）" },
+        jp: "ピッツェリアバル サルーテ",
+        address: "岐阜県高山市花里町 5-13-14",
+        meta: { en: "Sat 26 Dec 18:00 TBC (backup 17:30/18:30) · 5 min walk from Takayama Ouan · Italian & stone-oven pizza", zh: "12/26 (六) 首選 18:00 待確認（後備 17:30/18:30）· 高山櫻庵步行 5 分鐘 · 拿坡里薄餅及意菜" }
+      },
+      {
         id: "res-gomame",
         type: "dinner",
         region: "nagoya",
@@ -2505,10 +2532,12 @@
         coordGroups[key].push(sug.id);
       });
 
-      // Add base hotels & confirmed dinners
+      // Add base hotels & confirmed/pending dinners
       bases.forEach(function (base) {
         var isHotel = base.type === "hotel";
-        var iconHtml = '<div class="map-pin ' + (isHotel ? "map-pin-hotel" : "map-pin-dinner") + '">' + (isHotel ? "H" : "★") + '</div>';
+        var isPending = Boolean(base.pending);
+        var pinClass = isHotel ? "map-pin-hotel" : (isPending ? "map-pin-dinner-pending" : "map-pin-dinner");
+        var iconHtml = '<div class="map-pin ' + pinClass + '">' + (isHotel ? "H" : "★") + '</div>';
         var icon = window.L.divIcon({
           className: "",
           html: iconHtml,
@@ -2517,10 +2546,14 @@
           popupAnchor: [0, -14]
         });
         var gUrl = googleMapsUrl(base.jp, base.address, base);
+        var badgeColor = isHotel ? "var(--primary)" : (isPending ? "#d97706" : "var(--success)");
+        var badgeLabel = isHotel
+          ? ui.mapLegendHotel
+          : (isPending ? (state.lang === "zh" ? "晚餐申請（待確認）" : "Dinner Request (TBC)") : ui.mapLegendDinner);
         var popupHtml =
           '<div style="font-size:12px;line-height:1.45;">' +
-            '<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:' + (isHotel ? "var(--primary)" : "var(--success)") + ';margin-bottom:2px;">' +
-              escapeHtml(isHotel ? ui.mapLegendHotel : ui.mapLegendDinner) +
+            '<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:' + badgeColor + ';margin-bottom:2px;">' +
+              escapeHtml(badgeLabel) +
             '</div>' +
             '<div style="font-weight:700;font-size:13px;color:var(--foreground);">' + escapeHtml(t(base.name)) + '</div>' +
             '<div style="font-size:11px;color:var(--muted-foreground);margin-top:2px;">' + escapeHtml(base.address) + '</div>' +
@@ -2727,6 +2760,7 @@
         mapSection += '<div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--muted-foreground)]">';
         mapSection += '<span class="inline-flex items-center gap-1.5"><span class="inline-flex items-center justify-center w-4 h-4 rounded text-[10px] font-bold text-white" style="background:#8c2f39;">H</span>' + escapeHtml(ui.mapLegendHotel) + '</span>';
         mapSection += '<span class="inline-flex items-center gap-1.5"><span class="inline-flex items-center justify-center w-4 h-4 rounded text-[10px] font-bold text-white" style="background:#2c6e49;">★</span>' + escapeHtml(ui.mapLegendDinner) + '</span>';
+        mapSection += '<span class="inline-flex items-center gap-1.5"><span class="inline-flex items-center justify-center w-4 h-4 rounded text-[10px] font-bold text-white" style="background:#d97706;">★</span>' + escapeHtml(state.lang === "zh" ? "待確認晚餐" : "Pending Dinner (TBC)") + '</span>';
         mapSection += '<span class="inline-flex items-center gap-1.5"><span class="inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold text-white" style="background:#2563eb;">1</span>' + escapeHtml(ui.mapLegendSpot) + '</span>';
         mapSection += '<span class="inline-flex items-center gap-1.5"><span class="inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold text-white" style="background:#7c3aed;">G</span>' + escapeHtml(ui.mapLegendToy) + '</span>';
         mapSection += '<span class="inline-flex items-center gap-1.5"><span class="inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold text-white" style="background:#0d9488;">L</span>' + escapeHtml(ui.mapLegendLaundry) + '</span>';
@@ -2737,8 +2771,9 @@
         mapSection += '<div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap no-scrollbar pb-0.5">';
         bases.forEach(function (base) {
           var isH = base.type === "hotel";
+          var chipBg = isH ? "#8c2f39" : (base.pending ? "#d97706" : "#2c6e49");
           mapSection += '<button type="button" data-action="focus-marker" data-marker="base:' + base.id + '" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-[var(--foreground)] transition-colors cursor-pointer shrink-0">' +
-            '<span class="inline-flex items-center justify-center w-4 h-4 rounded text-[10px] font-bold text-white" style="background:' + (isH ? "#8c2f39" : "#2c6e49") + ';">' + (isH ? "H" : "★") + '</span>' +
+            '<span class="inline-flex items-center justify-center w-4 h-4 rounded text-[10px] font-bold text-white" style="background:' + chipBg + ';">' + (isH ? "H" : "★") + '</span>' +
             escapeHtml(t(base.name)) + '</button>';
         });
         filtered.forEach(function (sug, idx) {
